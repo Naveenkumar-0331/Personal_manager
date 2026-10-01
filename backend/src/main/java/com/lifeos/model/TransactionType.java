@@ -1,0 +1,5 @@
+package com.lifeos.model;
+
+public enum TransactionType {
+    EARNED_MONETARY, REDEEMED_MONETARY, EARNED_NON_MONETARY, ENJOYED_NON_MONETARY, ADJUSTMENT, REVERSAL
+}

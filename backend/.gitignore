@@ -1,0 +1,29 @@
+# Maven & Java Build Outputs
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# IDE & Editor Settings
+.idea/
+.vscode/
+*.classpath
+*.project
+*.settings/
+*.ipr
+*.iws
+
+# Environment & Secrets
+.env
+*.env
+*.pem
+*.key
+
+# Database & Logs
+*.db
+*.h2.db
+h2-data/
+*.log
+logs/

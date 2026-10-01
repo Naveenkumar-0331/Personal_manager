@@ -1,0 +1,16 @@
+{
+  "short_name": "LifeOS",
+  "name": "LifeOS — Personal Productivity & Command Center",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512"
+    }
+  ],
+  "start_url": ".",
+  "background_color": "#FDFBF7",
+  "theme_color": "#0d9488",
+  "display": "standalone",
+  "orientation": "portrait"
+}
