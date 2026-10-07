@@ -5,6 +5,7 @@ import {
   CheckSquare,
   Target,
   Award,
+  Wallet,
   Calendar,
   ShoppingBag,
   BarChart3,
@@ -17,6 +18,7 @@ export const Sidebar: React.FC = () => {
     { to: '/tasks', label: 'Tasks', icon: CheckSquare },
     { to: '/goals', label: 'Goals', icon: Target },
     { to: '/rewards', label: 'Rewards', icon: Award },
+    { to: '/finance', label: 'Finance', icon: Wallet },
   ];
 
   const secondaryNav = [
