@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "LifeOS Mobile",
+    "slug": "lifeos-mobile",
+    "scheme": "lifeos",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#0C0A09"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lifeos.mobile"
+    },
+    "android": {
+      "package": "com.lifeos.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#0C0A09",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "lifeos-mobile"
+      }
+    }
+  }
+}
