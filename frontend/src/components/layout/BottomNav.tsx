@@ -1,13 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { CalendarCheck, CheckSquare, Target, Award, MoreHorizontal } from 'lucide-react';
+import { CalendarCheck, CheckSquare, Repeat, Wallet, MoreHorizontal } from 'lucide-react';
 
 export const BottomNav: React.FC = () => {
   const navItems = [
     { to: '/today', label: 'Today', icon: CalendarCheck },
     { to: '/tasks', label: 'Tasks', icon: CheckSquare },
-    { to: '/goals', label: 'Goals', icon: Target },
-    { to: '/rewards', label: 'Rewards', icon: Award },
+    { to: '/habits', label: 'Habits', icon: Repeat },
+    { to: '/finance', label: 'Finance', icon: Wallet },
     { to: '/more', label: 'More', icon: MoreHorizontal },
   ];
 

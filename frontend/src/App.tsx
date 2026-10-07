@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
@@ -13,9 +13,14 @@ import { QuickAddFab } from './components/layout/QuickAddFab';
 // Pages
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
-import { TodayPage } from './pages/TodayPage';
+import { UnifiedDashboardPage } from './pages/UnifiedDashboardPage';
 import { TasksPage } from './pages/TasksPage';
+import { HabitsPage } from './pages/HabitsPage';
 import { GoalsPage } from './pages/GoalsPage';
+import { HealthPage } from './pages/HealthPage';
+import { EducationPage } from './pages/EducationPage';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { ReviewPage } from './pages/ReviewPage';
 import { RewardsPage } from './pages/RewardsPage';
 import { FinancePage } from './pages/FinancePage';
 import { BucketListPage } from './pages/BucketListPage';
@@ -46,9 +51,14 @@ const ProtectedLayout: React.FC = () => {
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
           <Routes>
             <Route path="/" element={<Navigate to="/today" replace />} />
-            <Route path="/today" element={<TodayPage />} />
+            <Route path="/today" element={<UnifiedDashboardPage />} />
             <Route path="/tasks" element={<TasksPage />} />
+            <Route path="/habits" element={<HabitsPage />} />
             <Route path="/goals" element={<GoalsPage />} />
+            <Route path="/health" element={<HealthPage />} />
+            <Route path="/education" element={<EducationPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/reviews" element={<ReviewPage />} />
             <Route path="/rewards" element={<RewardsPage />} />
             <Route path="/finance" element={<FinancePage />} />
             <Route path="/more" element={<Navigate to="/more/bucket-list" replace />} />

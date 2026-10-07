@@ -61,6 +61,9 @@ public class Task {
     @Column(name = "parent_task_id")
     private String parentTaskId;
 
+    @Column(name = "project_id")
+    private String projectId;
+
     @Column(name = "reward_issued", nullable = false)
     private Boolean rewardIssued = false;
 
@@ -157,6 +160,9 @@ public class Task {
 
     public String getParentTaskId() { return parentTaskId; }
     public void setParentTaskId(String parentTaskId) { this.parentTaskId = parentTaskId; }
+
+    public String getProjectId() { return projectId; }
+    public void setProjectId(String projectId) { this.projectId = projectId; }
 
     public Boolean getRewardIssued() { return rewardIssued; }
     public void setRewardIssued(Boolean rewardIssued) { this.rewardIssued = rewardIssued; }
