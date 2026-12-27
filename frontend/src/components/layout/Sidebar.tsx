@@ -3,8 +3,14 @@ import { NavLink } from 'react-router-dom';
 import {
   CalendarCheck,
   CheckSquare,
+  Repeat,
   Target,
+  FolderKanban,
   Award,
+  Wallet,
+  HeartPulse,
+  GraduationCap,
+  NotebookPen,
   Calendar,
   ShoppingBag,
   BarChart3,
@@ -13,13 +19,19 @@ import {
 
 export const Sidebar: React.FC = () => {
   const mainNav = [
-    { to: '/today', label: 'Today', icon: CalendarCheck },
+    { to: '/today', label: 'Today Command Center', icon: CalendarCheck },
     { to: '/tasks', label: 'Tasks', icon: CheckSquare },
+    { to: '/habits', label: 'Habits', icon: Repeat },
     { to: '/goals', label: 'Goals', icon: Target },
+    { to: '/projects', label: 'Projects', icon: FolderKanban },
     { to: '/rewards', label: 'Rewards', icon: Award },
+    { to: '/finance', label: 'Finance', icon: Wallet },
   ];
 
   const secondaryNav = [
+    { to: '/health', label: 'Health & Wellness', icon: HeartPulse },
+    { to: '/education', label: 'Education & Learning', icon: GraduationCap },
+    { to: '/reviews', label: 'Daily & Weekly Reviews', icon: NotebookPen },
     { to: '/more/bucket-list', label: 'Bucket List', icon: ShoppingBag },
     { to: '/more/calendar', label: 'Calendar', icon: Calendar },
     { to: '/more/insights', label: 'Insights', icon: BarChart3 },
@@ -31,7 +43,7 @@ export const Sidebar: React.FC = () => {
       <div className="space-y-6">
         <div>
           <p className="px-3 text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-2">
-            Main Management
+            Productivity & Tasks
           </p>
           <nav className="space-y-1">
             {mainNav.map((item) => (
@@ -55,7 +67,7 @@ export const Sidebar: React.FC = () => {
 
         <div>
           <p className="px-3 text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-2">
-            Life Planning
+            Life Platform
           </p>
           <nav className="space-y-1">
             {secondaryNav.map((item) => (
@@ -70,7 +82,7 @@ export const Sidebar: React.FC = () => {
                   }`
                 }
               >
-                <item.icon className="w-4 h-4" />
+                <item.icon className="w-4 h-4 text-stone-400" />
                 <span>{item.label}</span>
               </NavLink>
             ))}

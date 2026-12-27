@@ -6,14 +6,16 @@ interface ProgressRingProps {
   strokeWidth?: number;
   className?: string;
   showLabel?: boolean;
+  colorClass?: string;
 }
 
 export const ProgressRing: React.FC<ProgressRingProps> = ({
   progress,
   size = 120,
-  strokeWidth = 10,
+  strokeWidth = 9,
   className = '',
   showLabel = true,
+  colorClass = 'text-teal-600 dark:text-teal-400',
 }) => {
   const normalizedProgress = Math.min(100, Math.max(0, progress));
   const radius = (size - strokeWidth) / 2;
@@ -29,7 +31,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           r={radius}
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-stone-100 dark:text-stone-800"
+          className="text-stone-100 dark:text-stone-800/80"
           fill="transparent"
         />
         <circle
@@ -41,16 +43,16 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           strokeDasharray={`${circumference} ${circumference}`}
           style={{ strokeDashoffset }}
           strokeLinecap="round"
-          className="text-teal-600 dark:text-teal-400 transition-all duration-700 ease-out"
+          className={`${colorClass} transition-all duration-700 ease-out`}
           fill="transparent"
         />
       </svg>
       {showLabel && (
         <div className="absolute flex flex-col items-center justify-center text-center">
-          <span className="text-xl font-bold text-stone-900 dark:text-stone-100">
+          <span className="text-xl font-extrabold text-stone-900 dark:text-stone-100 tracking-tight">
             {Math.round(normalizedProgress)}%
           </span>
-          <span className="text-[10px] text-stone-500 font-medium uppercase tracking-wider">Done</span>
+          <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">Done</span>
         </div>
       )}
     </div>
