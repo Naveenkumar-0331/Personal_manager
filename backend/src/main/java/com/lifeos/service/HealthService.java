@@ -25,9 +25,10 @@ public class HealthService {
 
     @Transactional(readOnly = true)
     public List<HealthLogDto> getHealthLogsByDate(String userId, LocalDate date) {
-        LocalDate targetDate = date != null ? date : LocalDate.now();
-        return healthLogRepository.findByUserIdAndLogDateOrderByCreatedAtDesc(userId, targetDate)
-                .stream()
+        List<HealthLog> found = date != null
+                ? healthLogRepository.findByUserIdAndLogDateOrderByCreatedAtDesc(userId, date)
+                : healthLogRepository.findTop200ByUserIdOrderByLogDateDescCreatedAtDesc(userId);
+        return found.stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
     }
@@ -57,6 +58,13 @@ public class HealthService {
 
         HealthLog saved = healthLogRepository.save(log);
         return mapToDto(saved);
+    }
+
+    @Transactional
+    public void deleteLog(String userId, String logId) {
+        HealthLog log = healthLogRepository.findByIdAndUserId(logId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Health log", logId));
+        healthLogRepository.delete(log);
     }
 
     public HealthLogDto mapToDto(HealthLog log) {

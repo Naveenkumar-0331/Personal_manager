@@ -36,4 +36,12 @@ public class HealthController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(healthService.logHealthActivity(userPrincipal.getId(), request));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteLog(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable String id) {
+        healthService.deleteLog(userPrincipal.getId(), id);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -1,3 +1,4 @@
+import { todayISO } from '../lib/date';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -59,7 +60,7 @@ export const SettingsPage: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `lifeos_backup_${new Date().toISOString().split('T')[0]}.json`;
+      link.download = `lifeos_backup_${todayISO()}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

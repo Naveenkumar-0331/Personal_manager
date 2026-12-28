@@ -1,16 +1,13 @@
 import { apiRequest } from './api';
 import {
   Habit,
-  HabitLog,
   HealthLog,
-  WellnessGoal,
   EducationSubject,
   EducationCourse,
   StudySession,
   EducationExam,
   Project,
   Review,
-  NotificationItem,
   LifeOsV3Dashboard,
 } from '../types/v3';
 
@@ -25,34 +22,23 @@ export const v3Api = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  logHabit: (habitId: string, status: 'COMPLETED' | 'SKIPPED' | 'MISSED' = 'COMPLETED', note?: string) =>
-    apiRequest<HabitLog>(`/habits/${habitId}/log`, {
-      method: 'POST',
-      body: JSON.stringify({ status, note }),
-    }),
-  togglePauseHabit: (habitId: string) =>
-    apiRequest<Habit>(`/habits/${habitId}/pause`, {
-      method: 'PUT',
-    }),
+  toggleHabit: (habitId: string, date: string) =>
+    apiRequest<Habit>(`/habits/${habitId}/toggle?date=${date}`, { method: 'POST' }),
+  setHabitStatus: (habitId: string, status: 'ACTIVE' | 'PAUSED') =>
+    apiRequest<Habit>(`/habits/${habitId}/status?status=${status}`, { method: 'PUT' }),
   deleteHabit: (habitId: string) =>
     apiRequest<void>(`/habits/${habitId}`, {
       method: 'DELETE',
     }),
 
   // Health & Wellness
-  getHealthLogs: (logDate?: string) =>
-    apiRequest<HealthLog[]>(`/health/logs${logDate ? `?logDate=${logDate}` : ''}`),
+  getHealthLogs: () => apiRequest<HealthLog[]>('/health'),
   logHealth: (data: Partial<HealthLog>) =>
-    apiRequest<HealthLog>('/health/logs', {
+    apiRequest<HealthLog>('/health', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  getWellnessGoals: () => apiRequest<WellnessGoal[]>('/health/goals'),
-  createWellnessGoal: (data: Partial<WellnessGoal>) =>
-    apiRequest<WellnessGoal>('/health/goals', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+  deleteHealthLog: (id: string) => apiRequest<void>(`/health/${id}`, { method: 'DELETE' }),
 
   // Education & Learning
   getSubjects: () => apiRequest<EducationSubject[]>('/education/subjects'),
@@ -62,27 +48,31 @@ export const v3Api = {
       body: JSON.stringify(data),
     }),
   getCourses: () => apiRequest<EducationCourse[]>('/education/courses'),
-  createCourse: (data: Partial<EducationCourse>) =>
+  createCourse: (data: { title: string; provider?: string }) =>
     apiRequest<EducationCourse>('/education/courses', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  updateCourseProgress: (courseId: string, completedModules: number) =>
-    apiRequest<EducationCourse>(`/education/courses/${courseId}/progress?completedModules=${completedModules}`, {
+  updateCourseProgress: (courseId: string, progress: number) =>
+    apiRequest<EducationCourse>(`/education/courses/${courseId}/progress?progress=${progress}`, {
       method: 'PUT',
     }),
-  getStudySessions: () => apiRequest<StudySession[]>('/education/study-sessions'),
+  deleteCourse: (id: string) => apiRequest<void>(`/education/courses/${id}`, { method: 'DELETE' }),
+  getStudySessions: () => apiRequest<StudySession[]>('/education/sessions'),
   logStudySession: (data: Partial<StudySession>) =>
-    apiRequest<StudySession>('/education/study-sessions', {
+    apiRequest<StudySession>('/education/sessions', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  deleteStudySession: (id: string) => apiRequest<void>(`/education/sessions/${id}`, { method: 'DELETE' }),
   getExams: () => apiRequest<EducationExam[]>('/education/exams'),
-  createExam: (data: Partial<EducationExam>) =>
+  createExam: (data: { title: string; examDate: string }) =>
     apiRequest<EducationExam>('/education/exams', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  toggleExam: (id: string) => apiRequest<EducationExam>(`/education/exams/${id}/complete`, { method: 'PUT' }),
+  deleteExam: (id: string) => apiRequest<void>(`/education/exams/${id}`, { method: 'DELETE' }),
 
   // Projects
   getProjects: () => apiRequest<Project[]>('/projects'),
@@ -91,7 +81,7 @@ export const v3Api = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  getProjectById: (id: string) => apiRequest<Project>(`/projects/${id}`),
+  deleteProject: (id: string) => apiRequest<void>(`/projects/${id}`, { method: 'DELETE' }),
 
   // Reviews
   getReviews: () => apiRequest<Review[]>('/reviews'),
@@ -99,12 +89,5 @@ export const v3Api = {
     apiRequest<Review>('/reviews', {
       method: 'POST',
       body: JSON.stringify(data),
-    }),
-
-  // Notifications
-  getNotifications: () => apiRequest<NotificationItem[]>('/notifications'),
-  markNotificationRead: (id: string) =>
-    apiRequest<void>(`/notifications/${id}/read`, {
-      method: 'PUT',
     }),
 };

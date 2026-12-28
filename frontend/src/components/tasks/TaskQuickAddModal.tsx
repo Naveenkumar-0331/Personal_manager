@@ -1,3 +1,4 @@
+import { todayISO } from '../../lib/date';
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
 import { Category, Priority, RecurringRule, Goal } from '../../types';
@@ -25,7 +26,7 @@ export const TaskQuickAddModal: React.FC<TaskQuickAddModalProps> = ({
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<Category>('PERSONAL');
   const [priority, setPriority] = useState<Priority>('MEDIUM');
-  const [dueDate, setDueDate] = useState<string>(initialDueDate || new Date().toISOString().split('T')[0]);
+  const [dueDate, setDueDate] = useState<string>(initialDueDate || todayISO());
   const [startDate, setStartDate] = useState<string>('');
   const [scheduledTime, setScheduledTime] = useState<string>('');
   const [estimatedDurationMinutes, setEstimatedDurationMinutes] = useState<string>('30');
@@ -116,7 +117,7 @@ export const TaskQuickAddModal: React.FC<TaskQuickAddModalProps> = ({
     setDescription('');
     setCategory('PERSONAL');
     setPriority('MEDIUM');
-    setDueDate(new Date().toISOString().split('T')[0]);
+    setDueDate(todayISO());
     setStartDate('');
     setScheduledTime('');
     setEstimatedDurationMinutes('30');

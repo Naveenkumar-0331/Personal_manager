@@ -38,7 +38,7 @@ public class UnifiedDashboardService {
         // Tasks & Priorities
         List<TaskResponse> allTasks = taskService.getTasks(userId, null, null, null, null);
         List<TaskResponse> todayTasks = allTasks.stream()
-                .filter(t -> (t.getDueDate() != null && t.getDueDate().equals(today)) || (t.getStartDate() != null && !t.getStartDate().isAfter(today)))
+                .filter(t -> (t.getDueDate() != null && t.getDueDate().equals(today)) || (t.getDueDate() == null && t.getStartDate() != null && t.getStartDate().equals(today)))
                 .toList();
 
         int completedTasksToday = (int) todayTasks.stream().filter(t -> com.lifeos.model.TaskStatus.COMPLETED.equals(t.getStatus())).count();
@@ -49,7 +49,9 @@ public class UnifiedDashboardService {
                 .count();
 
         // Habits
-        List<HabitDto> habits = habitService.getUserHabits(userId);
+        List<HabitDto> habits = habitService.getUserHabits(userId).stream()
+                .filter(h -> !"PAUSED".equals(h.getStatus()))
+                .toList();
         int completedHabitsToday = (int) habits.stream().filter(HabitDto::isCompletedToday).count();
         int totalHabits = habits.size();
 
@@ -120,7 +122,7 @@ public class UnifiedDashboardService {
                 .workoutMinutesToday(workoutMinutesToday)
                 .waterMlToday(waterMlToday)
                 .sleepHoursToday(sleepHoursToday)
-                .todayExpenses(financeSummary.getMonthlyExpenses())
+                .todayExpenses(financeDashboardService.getDashboardSummary(userId, today, today).getMonthlyExpenses())
                 .monthlyExpenses(financeSummary.getMonthlyExpenses())
                 .budgetUtilizationPct(financeSummary.getBudgetUtilizationPercentage())
                 .netWorth(financeSummary.getNetWorth())

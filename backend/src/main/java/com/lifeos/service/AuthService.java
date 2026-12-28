@@ -18,6 +18,9 @@ import java.util.UUID;
 @Service
 public class AuthService {
 
+    @org.springframework.beans.factory.annotation.Value("${app.allow-registration:true}")
+    private boolean allowRegistration = true;
+
     private final UserRepository userRepository;
     private final UserPreferenceRepository userPreferenceRepository;
     private final PasswordEncoder passwordEncoder;
@@ -35,6 +38,9 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(AuthRequest request) {
+        if (!allowRegistration) {
+            throw new com.lifeos.exception.BadRequestException("New sign-ups are turned off on this server");
+        }
         if (userRepository.existsByEmail(request.getEmail().toLowerCase())) {
             throw new BadRequestException("Email address is already registered");
         }

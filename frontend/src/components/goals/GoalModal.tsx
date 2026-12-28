@@ -1,3 +1,4 @@
+import { todayISO } from '../../lib/date';
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
 import { Goal, GoalHorizon, GoalType, GoalStatus, Category } from '../../types';
@@ -24,7 +25,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
   const [motivation, setMotivation] = useState('');
   const [horizon, setHorizon] = useState<GoalHorizon>('MONTHLY');
   const [goalType, setGoalType] = useState<GoalType>('TASK_BASED');
-  const [startDate, setStartDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [startDate, setStartDate] = useState<string>(todayISO());
   const [targetDate, setTargetDate] = useState<string>('');
   const [status, setStatus] = useState<GoalStatus>('IN_PROGRESS');
   const [targetValue, setTargetValue] = useState<string>('');
@@ -61,7 +62,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
     setMotivation('');
     setHorizon('MONTHLY');
     setGoalType('TASK_BASED');
-    setStartDate(new Date().toISOString().split('T')[0]);
+    setStartDate(todayISO());
     setTargetDate('');
     setStatus('IN_PROGRESS');
     setTargetValue('');

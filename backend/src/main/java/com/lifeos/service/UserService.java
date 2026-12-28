@@ -29,6 +29,27 @@ public class UserService {
     private final BucketListService bucketListService;
     private final RewardService rewardService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private HabitService habitService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private HealthService healthService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private EducationService educationService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private LearningService learningService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ProjectService projectService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ReviewService reviewService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.lifeos.finance.service.FinancialAccountService financialAccountService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.lifeos.finance.service.FinancialTransactionService financialTransactionService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.lifeos.finance.service.FinancialBudgetService financialBudgetService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.lifeos.finance.service.InvestmentService investmentService;
+
     public UserService(UserRepository userRepository,
                        UserPreferenceRepository preferenceRepository,
                        TaskRepository taskRepository,
@@ -145,6 +166,17 @@ public class UserService {
         export.put("goals", goalService.getGoals(userId, null));
         export.put("rewardSummary", rewardService.getWalletSummary(userId));
         export.put("bucketList", bucketListService.getItems(userId, null));
+        export.put("habits", habitService.getUserHabits(userId));
+        export.put("healthLogs", healthService.getHealthLogsByDate(userId, null));
+        export.put("studySessions", educationService.getUserStudySessions(userId));
+        export.put("courses", learningService.getCourses(userId));
+        export.put("exams", learningService.getExams(userId));
+        export.put("projects", projectService.getUserProjects(userId));
+        export.put("reviews", reviewService.getUserReviews(userId));
+        export.put("accounts", financialAccountService.getUserAccounts(userId));
+        export.put("transactions", financialTransactionService.getUserTransactions(userId));
+        export.put("budgets", financialBudgetService.getUserBudgets(userId));
+        export.put("holdings", investmentService.getUserHoldings(userId));
 
         return export;
     }

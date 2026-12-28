@@ -33,6 +33,13 @@ public interface FinancialTransactionRepository extends JpaRepository<FinancialT
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
 
+    @Query("SELECT SUM(t.amount) FROM FinancialTransaction t WHERE t.user.id = :userId AND t.category.id = :categoryId AND t.transactionType = com.lifeos.finance.model.enums.FinancialTransactionType.EXPENSE AND t.transactionDate BETWEEN :startDate AND :endDate")
+    BigDecimal getCategorySpending(
+            @Param("userId") String userId,
+            @Param("categoryId") String categoryId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate);
+
     Optional<FinancialTransaction> findFirstByUserIdAndExternalReferenceId(String userId, String externalReferenceId);
 
     @Query("SELECT t FROM FinancialTransaction t WHERE t.user.id = :userId AND ABS(t.amount - :amount) < 0.001 AND t.transactionDate BETWEEN :startDate AND :endDate")

@@ -7,7 +7,7 @@ import { ToastProvider } from './context/ToastContext';
 // Layout
 import { Header } from './components/layout/Header';
 import { BottomNav } from './components/layout/BottomNav';
-import { Sidebar } from './components/layout/Sidebar';
+import { SubNav } from './components/layout/SubNav';
 import { QuickAddFab } from './components/layout/QuickAddFab';
 
 // Pages
@@ -33,7 +33,7 @@ const ProtectedLayout: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FDFBF7] dark:bg-stone-950">
+      <div className="min-h-screen flex items-center justify-center bg-cream dark:bg-stone-950">
         <div className="w-8 h-8 border-4 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
@@ -44,11 +44,11 @@ const ProtectedLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDFBF7] dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-cream dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
       <Header />
       <div className="flex-1 flex max-w-7xl w-full mx-auto">
-        <Sidebar />
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+        <main className="flex-1 min-w-0 p-4 md:p-8 pb-24 md:pb-8">
+          <SubNav />
           <Routes>
             <Route path="/" element={<Navigate to="/today" replace />} />
             <Route path="/today" element={<UnifiedDashboardPage />} />

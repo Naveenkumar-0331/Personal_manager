@@ -109,6 +109,10 @@ export const CalendarPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-7 gap-1.5">
+            {/* Blank cells so the 1st lands under its real weekday (grid starts on Sunday) */}
+            {Array.from({ length: startOfMonth(currentMonth).getDay() }, (_, i) => (
+              <div key={`blank-${i}`} aria-hidden="true" />
+            ))}
             {daysInMonth.map((day) => {
               const dayFormatted = format(day, 'yyyy-MM-dd');
               const dayTasks = tasks.filter((t) => t.dueDate === dayFormatted);
@@ -149,7 +153,7 @@ export const CalendarPage: React.FC = () => {
 
         {/* Selected Day Agenda */}
         <div className="space-y-4">
-          <div className="bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-5">
+          <div className="toy bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 rounded-3xl p-5">
             <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 border-b border-stone-100 dark:border-stone-800 pb-3 mb-4">
               Agenda for {format(selectedDate, 'EEEE, MMM d')}
             </h3>

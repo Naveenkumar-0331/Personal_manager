@@ -89,31 +89,40 @@ public class HabitService {
         return mapToDto(userId, habitRepository.save(habit));
     }
 
+    @Transactional
+    public void deleteHabit(String userId, String habitId) {
+        Habit habit = habitRepository.findByIdAndUserId(habitId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Habit", habitId));
+        habitLogRepository.deleteAll(habitLogRepository.findByHabitIdOrderByLogDateDesc(habitId));
+        habitRepository.delete(habit);
+    }
+
     public HabitDto mapToDto(String userId, Habit habit) {
         List<HabitLog> logs = habitLogRepository.findByHabitIdOrderByLogDateDesc(habit.getId());
         LocalDate today = LocalDate.now();
 
         boolean completedToday = logs.stream().anyMatch(l -> l.getLogDate().equals(today) && l.isCompleted());
 
-        // Calculate current streak
-        int currentStreak = 0;
-        LocalDate checkDate = today;
+        java.util.Set<LocalDate> done = logs.stream()
+                .filter(HabitLog::isCompleted)
+                .map(HabitLog::getLogDate)
+                .collect(Collectors.toSet());
 
-        // If not completed today, check if yesterday was completed to preserve current streak
-        boolean todayLogged = logs.stream().anyMatch(l -> l.getLogDate().equals(today));
-        if (!todayLogged) {
-            checkDate = today.minusDays(1);
+        // Current streak: today counts once done; until then yesterday's streak is kept
+        int currentStreak = 0;
+        LocalDate checkDate = completedToday ? today : today.minusDays(1);
+        while (done.contains(checkDate)) {
+            currentStreak++;
+            checkDate = checkDate.minusDays(1);
         }
 
-        while (true) {
-            final LocalDate curDate = checkDate;
-            boolean logged = logs.stream().anyMatch(l -> l.getLogDate().equals(curDate) && l.isCompleted());
-            if (logged) {
-                currentStreak++;
-                checkDate = checkDate.minusDays(1);
-            } else {
-                break;
-            }
+        // Best streak: longest run of consecutive completed days
+        int bestStreak = 0;
+        for (LocalDate day : done) {
+            if (done.contains(day.minusDays(1))) continue;
+            int run = 1;
+            while (done.contains(day.plusDays(run))) run++;
+            bestStreak = Math.max(bestStreak, run);
         }
 
         // Calculate completion rate over last 30 days
@@ -142,7 +151,7 @@ public class HabitService {
                 .targetPerPeriod(habit.getTargetPerPeriod())
                 .status(habit.getStatus())
                 .currentStreak(currentStreak)
-                .bestStreak(Math.max(currentStreak, logs.size() > 0 ? 1 : 0))
+                .bestStreak(bestStreak)
                 .completionRate(rate)
                 .completedToday(completedToday)
                 .recentLogs(logDtos)

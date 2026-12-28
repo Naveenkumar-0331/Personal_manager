@@ -33,7 +33,7 @@ services:
       DB_NAME: lifeos
       DB_USER: postgres
       DB_PASSWORD: postgrespassword
-      JWT_SECRET: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to a long random string}
       JWT_EXPIRATION_MS: 86400000
       PORT: 8080
     ports:

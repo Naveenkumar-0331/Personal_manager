@@ -105,7 +105,7 @@ export const TodayPage: React.FC = () => {
   return (
     <div className="space-y-6 pb-24 md:pb-8">
       {/* Personalized Hero Command Banner */}
-      <div className="relative bg-gradient-to-r from-teal-900 via-stone-900 to-slate-900 text-white p-6 md:p-8 rounded-3xl shadow-xl overflow-hidden border border-teal-500/20">
+      <div className="relative hero toy bg-teal-600 text-white p-6 md:p-8 rounded-3xl overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">

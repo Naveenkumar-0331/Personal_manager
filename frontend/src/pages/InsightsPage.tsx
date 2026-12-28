@@ -30,7 +30,7 @@ export const InsightsPage: React.FC = () => {
     ? Object.entries(insights.categoryBreakdown).map(([category, count]) => ({ category, count }))
     : [];
 
-  const COLORS = ['#0d9488', '#6366f1', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
+  const COLORS = ['#5a2be0', '#6366f1', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
 
   return (
     <div className="space-y-6 pb-24 md:pb-8">
@@ -45,7 +45,7 @@ export const InsightsPage: React.FC = () => {
       {/* Streak & Core Stat Highlights */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {/* Streak */}
-        <Card className="bg-gradient-to-br from-orange-500 to-amber-600 text-white border-0 shadow-lg">
+        <Card className="hero toy !bg-teal-600 text-white">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-wider opacity-90">Current Streak</p>
             <Flame className="w-5 h-5 text-amber-200 fill-current" />
@@ -96,7 +96,7 @@ export const InsightsPage: React.FC = () => {
               <Tooltip
                 contentStyle={{ backgroundColor: '#1c1917', color: '#fff', borderRadius: '12px', border: 'none' }}
               />
-              <Line type="monotone" dataKey="count" stroke="#0d9488" strokeWidth={3} dot={{ r: 4 }} />
+              <Line type="monotone" dataKey="count" stroke="#5a2be0" strokeWidth={3} dot={{ r: 4 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>

@@ -37,7 +37,7 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-900/40 backdrop-blur-sm transition-opacity duration-200">
       <div
-        className={`w-full ${maxWidth} bg-white dark:bg-stone-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-stone-200/80 dark:border-stone-800 flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200`}
+        className={`w-full ${maxWidth} toy bg-cream dark:bg-stone-900 rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

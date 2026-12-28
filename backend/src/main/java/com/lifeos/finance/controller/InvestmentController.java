@@ -32,4 +32,12 @@ public class InvestmentController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(investmentService.createHolding(userPrincipal.getId(), request));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable String id) {
+        investmentService.deleteHolding(userPrincipal.getId(), id);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -5,6 +5,7 @@ import {
   FinancialTransactionDto,
   FinancialBudgetDto,
   InvestmentHoldingDto,
+  FinancialCategory,
 } from '../types/finance';
 
 export const financeApi = {
@@ -15,6 +16,12 @@ export const financeApi = {
     }
     return apiRequest<FinanceDashboardSummaryDto>(`/finance/dashboard${query}`);
   },
+
+  getCategories: () => apiRequest<FinancialCategory[]>('/finance/categories'),
+
+  deleteTransaction: (id: string) => apiRequest<void>(`/finance/transactions/${id}`, { method: 'DELETE' }),
+  deleteBudget: (id: string) => apiRequest<void>(`/finance/budgets/${id}`, { method: 'DELETE' }),
+  deleteHolding: (id: string) => apiRequest<void>(`/finance/investments/${id}`, { method: 'DELETE' }),
 
   getAccounts: () => apiRequest<FinancialAccountDto[]>('/finance/accounts'),
 

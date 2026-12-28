@@ -50,4 +50,12 @@ public class HabitController {
             @RequestParam String status) {
         return ResponseEntity.ok(habitService.toggleHabitStatus(userPrincipal.getId(), id, status));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteHabit(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable String id) {
+        habitService.deleteHabit(userPrincipal.getId(), id);
+        return ResponseEntity.noContent().build();
+    }
 }

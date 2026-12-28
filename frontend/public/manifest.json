@@ -1,16 +1,27 @@
 {
   "short_name": "LifeOS",
-  "name": "LifeOS — Personal Productivity & Command Center",
+  "name": "LifeOS",
   "icons": [
     {
-      "src": "logo.svg",
-      "type": "image/svg+xml",
-      "sizes": "192x192 512x512"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "background_color": "#FDFBF7",
-  "theme_color": "#0d9488",
+  "theme_color": "#5a2be0",
   "display": "standalone",
-  "orientation": "portrait"
+  "scope": "/"
 }

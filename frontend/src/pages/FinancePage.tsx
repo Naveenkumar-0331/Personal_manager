@@ -1,3 +1,4 @@
+import { todayISO } from '../lib/date';
 import React, { useState, useEffect } from 'react';
 import {
   Wallet,
@@ -26,8 +27,7 @@ import {
   AccountType,
   FinancialTransactionType,
   PaymentMethod,
-  AssetClass,
-} from '../types/finance';
+  AssetClass, FinancialCategory, FinancialTransactionDto } from '../types/finance';
 
 export const FinancePage: React.FC = () => {
   const { showToast } = useToast();
@@ -81,15 +81,26 @@ export const FinancePage: React.FC = () => {
     currentPrice: '0',
   });
 
+  const [categories, setCategories] = useState<FinancialCategory[]>([]);
+  const [transactions, setTransactions] = useState<FinancialTransactionDto[]>([]);
+  const [txCategoryId, setTxCategoryId] = useState('');
+  const [txDate, setTxDate] = useState('');
+  const [budgetCategoryId, setBudgetCategoryId] = useState('');
+
   // Import preview state
-  const [csvContent, setCsvContent] = useState('');
   const [parsedPreview, setParsedPreview] = useState<any[]>([]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const data = await financeApi.getDashboardSummary();
+      const [data, cats, txs] = await Promise.all([
+        financeApi.getDashboardSummary(),
+        financeApi.getCategories(),
+        financeApi.getTransactions(),
+      ]);
       setSummary(data);
+      setCategories(cats || []);
+      setTransactions(txs || []);
     } catch (err: any) {
       showToast(err.message || 'Failed to load finance data', 'error');
     } finally {
@@ -133,10 +144,14 @@ export const FinancePage: React.FC = () => {
         destinationAccountId: txForm.destinationAccountId || undefined,
         providerAppName: txForm.providerAppName,
         notes: txForm.notes,
+        categoryId: txCategoryId || undefined,
+        transactionDate: txDate ? `${txDate}T12:00:00` : undefined,
         currency: 'INR',
       });
       showToast('Transaction recorded successfully!', 'success');
       setIsTxModalOpen(false);
+      setTxCategoryId('');
+      setTxDate('');
       setTxForm({
         description: '',
         amount: '',
@@ -160,9 +175,11 @@ export const FinancePage: React.FC = () => {
         name: budgetForm.name,
         amountLimit: parseFloat(budgetForm.amountLimit) || 0,
         periodType: budgetForm.periodType,
+        categoryId: budgetCategoryId || undefined,
       });
       showToast('Budget created successfully!', 'success');
       setIsBudgetModalOpen(false);
+      setBudgetCategoryId('');
       setBudgetForm({ name: '', amountLimit: '', periodType: 'MONTHLY' });
       loadData();
     } catch (err: any) {
@@ -206,18 +223,17 @@ export const FinancePage: React.FC = () => {
     const reader = new FileReader();
     reader.onload = (event) => {
       const text = event.target?.result as string;
-      setCsvContent(text);
       const lines = text.split('\n').filter((l) => l.trim().length > 0);
-      const parsed = lines.slice(1, 10).map((line, idx) => {
-        const parts = line.split(',');
-        return {
-          id: idx,
-          date: parts[0] || new Date().toISOString().split('T')[0],
-          description: parts[1] || 'Imported Entry',
-          amount: parts[2] ? parseFloat(parts[2]) : 100,
-          type: parts[3] ? parts[3].trim() : 'EXPENSE',
-          status: idx % 3 === 0 ? 'FLAGGED_DUPLICATE' : 'VALID',
-        };
+      const parsed = lines.slice(1).map((line, idx) => {
+        const [date = '', description = '', amountText = '', typeText = ''] = line.split(',').map((v) => v.trim());
+        const type = typeText.toUpperCase() || 'EXPENSE';
+        const amount = Number(amountText);
+        const valid =
+          /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          description !== '' &&
+          amount > 0 &&
+          ['INCOME', 'EXPENSE'].includes(type);
+        return { id: idx, date, description, amount, type, valid };
       });
       setParsedPreview(parsed);
     };
@@ -225,11 +241,39 @@ export const FinancePage: React.FC = () => {
   };
 
   const handleConfirmImport = async () => {
-    showToast(`Successfully imported ${parsedPreview.length} statement transactions!`, 'success');
-    setIsImportModalOpen(false);
-    setParsedPreview([]);
-    setCsvContent('');
+    const rows = parsedPreview.filter((r) => r.valid);
+    let saved = 0;
+    try {
+      for (const row of rows) {
+        await financeApi.createTransaction({
+          transactionDate: `${row.date}T12:00:00`,
+          description: row.description,
+          amount: row.amount,
+          transactionType: row.type,
+          paymentMethod: 'NET_BANKING',
+          currency: 'INR',
+        });
+        saved++;
+      }
+      showToast(`Imported ${saved} transactions`, 'success');
+      setIsImportModalOpen(false);
+      setParsedPreview([]);
+    } catch (err: any) {
+      // drop the rows already saved, so trying again does not add them twice
+      setParsedPreview(rows.slice(saved));
+      showToast(`Imported ${saved} of ${rows.length}: ${err.message}`, 'error');
+    }
     loadData();
+  };
+
+  const removeItem = async (label: string, action: () => Promise<unknown>) => {
+    if (!window.confirm(`Delete this ${label}?`)) return;
+    try {
+      await action();
+      loadData();
+    } catch (err: any) {
+      showToast(err.message || `Failed to delete ${label}`, 'error');
+    }
   };
 
   if (loading && !summary) {
@@ -251,9 +295,9 @@ export const FinancePage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-br from-stone-900 via-stone-900 to-teal-950 p-6 rounded-2xl text-white shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 hero toy bg-teal-600 p-6 rounded-2xl text-white">
         <div>
-          <div className="flex items-center gap-2 text-teal-400 font-semibold text-xs uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-sunny font-semibold text-xs uppercase tracking-wider mb-1">
             <ShieldAlert className="w-4 h-4" /> Personal Command Center — Finance V2
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">Net Worth Overview</h1>
@@ -573,10 +617,11 @@ export const FinancePage: React.FC = () => {
                   <th className="py-2.5 px-3">Method</th>
                   <th className="py-2.5 px-3">Provider</th>
                   <th className="py-2.5 px-3 text-right">Amount</th>
+                  <th className="py-2.5 px-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
-                {summary?.recentTransactions && summary.recentTransactions.map((tx) => (
+                {transactions.map((tx) => (
                   <tr key={tx.id} className="hover:bg-stone-50/50 dark:hover:bg-stone-900/50 transition-colors">
                     <td className="py-3 px-3 text-xs text-stone-400">{new Date(tx.transactionDate).toLocaleDateString()}</td>
                     <td className="py-3 px-3 font-semibold text-stone-900 dark:text-white">{tx.description}</td>
@@ -587,6 +632,9 @@ export const FinancePage: React.FC = () => {
                     <td className="py-3 px-3 text-xs text-stone-500">{tx.providerAppName || 'Direct'}</td>
                     <td className={`py-3 px-3 text-right font-bold ${tx.transactionType === 'INCOME' ? 'text-emerald-600' : 'text-stone-900 dark:text-white'}`}>
                       {tx.transactionType === 'INCOME' ? '+' : '-'}₹{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="py-3 px-3 text-right">
+                      <button onClick={() => removeItem('transaction', () => financeApi.deleteTransaction(tx.id))} className="text-xs font-bold text-rose-600">Delete</button>
                     </td>
                   </tr>
                 ))}
@@ -627,7 +675,8 @@ export const FinancePage: React.FC = () => {
                   ></div>
                 </div>
                 <div className="text-xs font-bold text-right text-stone-400">
-                  {b.percentageConsumed}% consumed
+                  {b.percentageConsumed}% consumed · {b.categoryName}
+                  <button onClick={() => removeItem('budget', () => financeApi.deleteBudget(b.id))} className="ml-3 text-rose-600">Delete</button>
                 </div>
               </Card>
             ))}
@@ -666,6 +715,7 @@ export const FinancePage: React.FC = () => {
                     {h.unrealizedGainLoss >= 0 ? '+' : ''}₹{h.unrealizedGainLoss.toLocaleString()} ({h.gainLossPercentage}%)
                   </span>
                 </div>
+                <button onClick={() => removeItem('holding', () => financeApi.deleteHolding(h.id))} className="text-xs font-bold text-rose-600">Delete</button>
               </Card>
             ))}
           </div>
@@ -816,6 +866,30 @@ export const FinancePage: React.FC = () => {
             </div>
           </div>
 
+          <div>
+            <label className="block text-xs font-bold text-stone-500 uppercase mb-1">Category</label>
+            <select
+              value={txCategoryId}
+              onChange={(e) => setTxCategoryId(e.target.value)}
+              className="w-full p-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"
+            >
+              <option value="">No category</option>
+              {categories.filter((c) => c.type === (txForm.transactionType === 'INCOME' ? 'INCOME' : 'EXPENSE')).map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-stone-500 uppercase mb-1">Date (blank = now)</label>
+            <input
+              type="date"
+              value={txDate}
+              onChange={(e) => setTxDate(e.target.value)}
+              className="w-full p-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"
+            />
+          </div>
+
           <button
             type="submit"
             className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-sm transition-all shadow-md mt-4"
@@ -828,6 +902,20 @@ export const FinancePage: React.FC = () => {
       {/* Budget Modal */}
       <Modal isOpen={isBudgetModalOpen} onClose={() => setIsBudgetModalOpen(false)} title="Create Budget Limit">
         <form onSubmit={handleCreateBudget} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-stone-500 uppercase mb-1">Category</label>
+            <select
+              value={budgetCategoryId}
+              onChange={(e) => setBudgetCategoryId(e.target.value)}
+              className="w-full p-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"
+            >
+              <option value="">All spending</option>
+              {categories.filter((c) => c.type === 'EXPENSE').map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label className="block text-xs font-bold text-stone-500 uppercase mb-1">Budget Name</label>
             <input
@@ -960,7 +1048,7 @@ export const FinancePage: React.FC = () => {
       <Modal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} title="GPay / Statement Import Center">
         <div className="space-y-4">
           <p className="text-xs text-stone-500">
-            Upload your exported Bank or GPay statement (CSV). LifeOS will validate entries and flag duplicate external reference IDs for review before saving.
+            Upload your exported Bank or GPay statement (CSV). Columns: date (YYYY-MM-DD), description, amount, type (EXPENSE or INCOME), with a header row. Importing the same file twice adds it twice.
           </p>
 
           <input
@@ -974,9 +1062,7 @@ export const FinancePage: React.FC = () => {
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span>Detected Entries: {parsedPreview.length}</span>
-                <span className="text-amber-600 flex items-center gap-1">
-                  <AlertTriangle className="w-3.5 h-3.5" /> Flagged Duplicates: 1
-                </span>
+                <span className="text-amber-600">Skipped as unreadable: {parsedPreview.filter((r) => !r.valid).length}</span>
               </div>
 
               <div className="max-h-48 overflow-y-auto border border-stone-200 dark:border-stone-800 rounded-xl p-2 space-y-2 text-xs">
@@ -988,12 +1074,10 @@ export const FinancePage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="font-bold">₹{item.amount}</span>
-                      {item.status === 'FLAGGED_DUPLICATE' ? (
-                        <span className="text-[10px] bg-amber-100 dark:bg-amber-950/60 text-amber-600 px-2 py-0.5 rounded font-bold">
-                          DUPLICATE
-                        </span>
-                      ) : (
+                      {item.valid ? (
                         <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      ) : (
+                        <AlertTriangle className="w-4 h-4 text-amber-600" />
                       )}
                     </div>
                   </div>
@@ -1004,7 +1088,7 @@ export const FinancePage: React.FC = () => {
                 onClick={handleConfirmImport}
                 className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-sm transition-all shadow-md"
               >
-                Confirm & Import Valid Records
+                Import valid records
               </button>
             </div>
           )}
