@@ -92,8 +92,19 @@ public class FinancialTransactionService {
         return mapToDto(saved);
     }
 
+    @Transactional
+    public void deleteTransaction(String userId, String transactionId) {
+        FinancialTransaction tx = transactionRepository.findByIdAndUserId(transactionId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Transaction", transactionId));
+        applyToBalances(tx, tx.getAmount().negate());
+        transactionRepository.delete(tx);
+    }
+
     private void updateAccountBalancesForNewTransaction(FinancialTransaction tx) {
-        BigDecimal amt = tx.getAmount();
+        applyToBalances(tx, tx.getAmount());
+    }
+
+    private void applyToBalances(FinancialTransaction tx, BigDecimal amt) {
 
         if (tx.getSourceAccount() != null) {
             FinancialAccount src = tx.getSourceAccount();

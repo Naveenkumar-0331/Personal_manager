@@ -1,13 +1,13 @@
+import { todayISO } from '../lib/date';
 import React, { useEffect, useState } from 'react';
 import { v3Api } from '../services/v3Api';
-import { HealthLog, WellnessGoal } from '../types/v3';
-import { HeartPulse, Droplets, Moon, Dumbbell, Scale, Plus, Calendar } from 'lucide-react';
+import { HealthLog } from '../types/v3';
+import { HeartPulse, Trash2, Droplets, Moon, Dumbbell, Scale, Plus, Calendar } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
 export const HealthPage: React.FC = () => {
   const { showToast } = useToast();
   const [logs, setLogs] = useState<HealthLog[]>([]);
-  const [goals, setGoals] = useState<WellnessGoal[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Quick log state
@@ -25,9 +25,8 @@ export const HealthPage: React.FC = () => {
 
   const fetchHealthData = async () => {
     try {
-      const [l, g] = await Promise.all([v3Api.getHealthLogs(), v3Api.getWellnessGoals()]);
+      const l = await v3Api.getHealthLogs();
       setLogs(l || []);
-      setGoals(g || []);
     } catch (err) {
       console.error('Failed to load health data', err);
     } finally {
@@ -39,9 +38,9 @@ export const HealthPage: React.FC = () => {
     e.preventDefault();
     try {
       await v3Api.logHealth({
-        logDate: new Date().toISOString().split('T')[0],
+        logDate: todayISO(),
         logType,
-        activityName: logType === 'EXERCISE' ? activityName || 'Exercise' : undefined,
+        workoutType: logType === 'EXERCISE' ? activityName || 'Exercise' : undefined,
         durationMinutes: logType === 'EXERCISE' ? durationMinutes : undefined,
         waterMl: logType === 'WATER' ? waterMl : undefined,
         sleepHours: logType === 'SLEEP' ? sleepHours : undefined,
@@ -57,6 +56,16 @@ export const HealthPage: React.FC = () => {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this entry?')) return;
+    try {
+      await v3Api.deleteHealthLog(id);
+      fetchHealthData();
+    } catch (err) {
+      showToast('Failed to delete entry', 'error');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -65,7 +74,7 @@ export const HealthPage: React.FC = () => {
     );
   }
 
-  const todayLogs = logs.filter(l => l.logDate === new Date().toISOString().split('T')[0]);
+  const todayLogs = logs.filter(l => l.logDate === todayISO());
   const workoutMins = todayLogs.filter(l => l.logType === 'EXERCISE').reduce((acc, l) => acc + (l.durationMinutes || 0), 0);
   const totalWater = todayLogs.filter(l => l.logType === 'WATER').reduce((acc, l) => acc + (l.waterMl || 0), 0);
   const sleepHrs = todayLogs.filter(l => l.logType === 'SLEEP').reduce((acc, l) => acc + (l.sleepHours || 0), 0);
@@ -73,7 +82,7 @@ export const HealthPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-emerald-900 via-stone-900 to-teal-950 p-6 md:p-8 rounded-3xl text-white shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 hero toy bg-teal-600 p-6 md:p-8 rounded-3xl text-white">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
             <HeartPulse className="w-3.5 h-3.5" />
@@ -88,7 +97,7 @@ export const HealthPage: React.FC = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm flex items-center gap-4">
+        <div className="toy p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm flex items-center gap-4">
           <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
             <Dumbbell className="w-6 h-6" />
           </div>
@@ -98,7 +107,7 @@ export const HealthPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm flex items-center gap-4">
+        <div className="toy p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm flex items-center gap-4">
           <div className="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
             <Droplets className="w-6 h-6" />
           </div>
@@ -108,7 +117,7 @@ export const HealthPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm flex items-center gap-4">
+        <div className="toy p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm flex items-center gap-4">
           <div className="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
             <Moon className="w-6 h-6" />
           </div>
@@ -122,7 +131,7 @@ export const HealthPage: React.FC = () => {
       {/* Grid: Log Form + Log History */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Quick Log Form */}
-        <div className="lg:col-span-1 bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-4">
+        <div className="toy lg:col-span-1 bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-4">
           <h3 className="font-bold text-stone-900 dark:text-stone-100 text-base">Log Health Metric</h3>
 
           <form onSubmit={handleLogHealth} className="space-y-4">
@@ -219,7 +228,7 @@ export const HealthPage: React.FC = () => {
         </div>
 
         {/* History Log Table */}
-        <div className="lg:col-span-2 bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-4">
+        <div className="toy lg:col-span-2 bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-4">
           <h3 className="font-bold text-stone-900 dark:text-stone-100 text-base">Recent Health Logs</h3>
 
           {logs.length > 0 ? (
@@ -238,7 +247,7 @@ export const HealthPage: React.FC = () => {
                     </span>
                     <div>
                       <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                        {log.activityName || log.logType}
+                        {log.workoutType || log.logType}
                       </h4>
                       <p className="text-[11px] text-stone-400">
                         {log.logDate} {log.notes && `• ${log.notes}`}
@@ -251,6 +260,9 @@ export const HealthPage: React.FC = () => {
                     {log.sleepHours && `${log.sleepHours} hrs`}
                     {log.weightKg && `${log.weightKg} kg`}
                   </div>
+                  <button type="button" onClick={() => handleDelete(log.id)} aria-label="Delete entry" className="p-2 text-stone-400 hover:text-rose-600">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               ))}
             </div>

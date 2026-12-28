@@ -108,7 +108,7 @@ export const RewardsPage: React.FC = () => {
       {/* 3 Main Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         {/* Card 1: Available Balance */}
-        <Card className="bg-gradient-to-br from-teal-900 via-stone-900 to-slate-900 text-white border-0 shadow-xl relative overflow-hidden">
+        <Card className="hero toy !bg-teal-600 text-white relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/20 rounded-full blur-2xl pointer-events-none"></div>
           <p className="text-xs font-bold text-teal-300 uppercase tracking-wider">Available Reward Balance</p>
           <p className="text-3xl font-extrabold mt-1">
@@ -200,7 +200,7 @@ export const RewardsPage: React.FC = () => {
         </div>
 
         {filteredTransactions.length > 0 ? (
-          <div className="bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-white/[0.07] rounded-2xl overflow-hidden shadow-surface-light dark:shadow-surface-dark">
+          <div className="toy bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-white/[0.07] rounded-3xl overflow-hidden shadow-surface-light dark:shadow-surface-dark">
             <div className="divide-y divide-stone-100 dark:divide-stone-800">
               {filteredTransactions.map((tx) => {
                 const isCredit = tx.transactionType === 'EARNED_MONETARY' || (tx.transactionType === 'ADJUSTMENT' && tx.amount > 0);

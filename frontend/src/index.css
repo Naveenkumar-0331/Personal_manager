@@ -37,3 +37,35 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+@layer base {
+  h1, h2, h3, h4 { font-family: "Baloo 2", Nunito, system-ui, sans-serif; }
+}
+
+/* Playful "sticker" surfaces: thick ink outline and a hard offset shadow */
+.toy.toy { border: 3px solid #1f1647; box-shadow: 0 6px 0 #1f1647; }
+.dark .toy.toy { border-color: #8f7ee0; box-shadow: 0 6px 0 #000; }
+
+input.border, select.border, textarea.border { border-width: 3px; border-color: #1f1647; }
+.dark input.border, .dark select.border, .dark textarea.border { border-color: #8f7ee0; }
+
+/* Primary actions become chunky pills */
+button.bg-teal-600, a.bg-teal-600, button.bg-emerald-600, button.bg-indigo-600, button.bg-indigo-500, button.bg-purple-600, button.bg-blue-600, button.bg-amber-600, button.bg-teal-500 {
+  border: 3px solid #1f1647;
+  border-radius: 9999px;
+  box-shadow: 0 4px 0 #1f1647;
+}
+.dark button.bg-teal-600, .dark a.bg-teal-600, .dark button.bg-emerald-600, .dark button.bg-indigo-600 {
+  border-color: #8f7ee0;
+  box-shadow: 0 4px 0 #000;
+}
+
+/* Page banners */
+.hero p { color: #fff; }
+.hero > div > div.inline-flex, .hero > div > div:first-child > span { background: #2ed3a0; border-color: #1f1647; color: #1f1647; }
+.hero > button, .hero > div > button { background: #ffc93c; color: #1f1647; border: 3px solid #1f1647; box-shadow: 0 4px 0 #1f1647; }
+
+/* Bright tiles keep dark text in both themes */
+.bright.bright, .bright.bright * { color: #1f1647; }
+
+:focus-visible { outline: 3px solid #7a4dfa; outline-offset: 2px; }

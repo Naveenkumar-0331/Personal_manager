@@ -32,8 +32,8 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#FDFBF7] dark:bg-stone-950">
-      <div className="w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 rounded-3xl p-8 shadow-xl">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-teal-600 dark:bg-stone-950">
+      <div className="toy w-full max-w-md bg-cream dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 rounded-3xl p-8 shadow-xl">
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center font-bold text-2xl mx-auto mb-3 shadow-md">
             L

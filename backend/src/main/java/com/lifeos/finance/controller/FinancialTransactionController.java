@@ -32,4 +32,12 @@ public class FinancialTransactionController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(transactionService.createTransaction(userPrincipal.getId(), request));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable String id) {
+        transactionService.deleteTransaction(userPrincipal.getId(), id);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -37,31 +37,32 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   const totalSubtasks = task.subtasks ? task.subtasks.length : 0;
 
   // Left Priority Accent Border Strip
-  let priorityBorderClass = 'border-l-4 border-l-slate-300 dark:border-l-slate-700';
-  if (task.priority === 'URGENT') priorityBorderClass = 'border-l-4 border-l-rose-500';
-  else if (task.priority === 'HIGH') priorityBorderClass = 'border-l-4 border-l-orange-500';
-  else if (task.priority === 'MEDIUM') priorityBorderClass = 'border-l-4 border-l-sky-500';
+  let priorityBorderClass = 'bg-slate-300';
+  if (task.priority === 'URGENT') priorityBorderClass = 'bg-rose-400';
+  else if (task.priority === 'HIGH') priorityBorderClass = 'bg-orange-400';
+  else if (task.priority === 'MEDIUM') priorityBorderClass = 'bg-sky-400';
 
   return (
     <div
       onClick={() => onEdit(task)}
-      className={`group bg-white dark:bg-[#16171B] border border-stone-200/70 dark:border-white/[0.07] ${priorityBorderClass} rounded-2xl p-4 transition-all duration-200 cursor-pointer shadow-surface-light dark:shadow-surface-dark hover:shadow-md hover:border-stone-300 dark:hover:border-white/20 ${
-        isCompleted ? 'opacity-70 bg-stone-50/50 dark:bg-[#121316]' : ''
+      className={`toy group bg-white dark:bg-stone-900 rounded-3xl p-4 overflow-hidden relative pl-6 transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${
+        isCompleted ? 'opacity-70' : ''
       }`}
     >
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-2.5 ${priorityBorderClass}`} />
       <div className="flex items-start gap-3.5">
         {/* Interactive Checkbox */}
         <button
           type="button"
           onClick={handleCheckboxClick}
-          className={`w-5 h-5 rounded-lg flex items-center justify-center mt-0.5 shrink-0 transition-all duration-150 ${
+          className={`w-7 h-7 rounded-xl flex items-center justify-center mt-0.5 shrink-0 transition-all duration-150 ${
             isCompleted
-              ? 'bg-teal-600 border-teal-600 text-white shadow-sm'
-              : 'border-2 border-stone-300 dark:border-stone-600 hover:border-teal-500 bg-white dark:bg-stone-800'
+              ? 'bg-mint text-ink border-[3px] border-ink'
+              : 'border-[3px] border-ink dark:border-teal-300 bg-white dark:bg-stone-800 hover:bg-lilac'
           }`}
           aria-label={isCompleted ? 'Mark task incomplete' : 'Mark task complete'}
         >
-          {isCompleted && <CheckCircle2 className="w-4 h-4 fill-current stroke-white" />}
+          {isCompleted && <CheckCircle2 className="w-4 h-4 fill-current stroke-mint" />}
         </button>
 
         {/* Content Body */}

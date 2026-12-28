@@ -9,21 +9,11 @@ export interface Habit {
   targetDaysOfWeek?: string;
   color?: string;
   icon?: string;
-  isPaused: boolean;
+  status: 'ACTIVE' | 'PAUSED';
   currentStreak: number;
   bestStreak: number;
   completionRate?: number;
-  isCompletedToday?: boolean;
-  createdAt: string;
-}
-
-export interface HabitLog {
-  id: string;
-  habitId: string;
-  userId: string;
-  logDate: string;
-  status: 'COMPLETED' | 'SKIPPED' | 'MISSED';
-  note?: string;
+  completedToday?: boolean;
   createdAt: string;
 }
 
@@ -32,23 +22,12 @@ export interface HealthLog {
   userId: string;
   logDate: string;
   logType: 'EXERCISE' | 'WATER' | 'SLEEP' | 'WEIGHT';
-  activityName?: string;
+  workoutType?: string;
   durationMinutes?: number;
   waterMl?: number;
   sleepHours?: number;
-  sleepQuality?: string;
   weightKg?: number;
   notes?: string;
-  createdAt: string;
-}
-
-export interface WellnessGoal {
-  id: string;
-  userId: string;
-  metricType: 'EXERCISE_MINS' | 'WATER_ML' | 'SLEEP_HOURS' | 'WEIGHT_KG';
-  targetValue: number;
-  unit: string;
-  horizon: 'DAILY' | 'WEEKLY' | 'MONTHLY';
   createdAt: string;
 }
 
@@ -63,42 +42,27 @@ export interface EducationSubject {
 
 export interface EducationCourse {
   id: string;
-  userId: string;
-  subjectId?: string;
   title: string;
   provider?: string;
+  progress: number;
   status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
-  totalModules?: number;
-  completedModules?: number;
-  targetCompletionDate?: string;
-  notes?: string;
-  createdAt: string;
 }
 
 export interface StudySession {
   id: string;
-  userId: string;
   subjectId?: string;
-  courseId?: string;
-  title: string;
+  subjectName?: string;
+  startTime: string;
   durationMinutes: number;
-  sessionDate: string;
   notes?: string;
-  createdAt: string;
 }
 
 export interface EducationExam {
   id: string;
-  userId: string;
-  subjectId?: string;
   title: string;
   examDate: string;
-  targetGrade?: string;
-  achievedGrade?: string;
-  weightPercentage?: number;
   isCompleted: boolean;
   notes?: string;
-  createdAt: string;
 }
 
 export interface Project {
@@ -123,24 +87,11 @@ export interface Review {
   userId: string;
   reviewType: 'DAILY' | 'WEEKLY';
   reviewDate: string;
-  moodRating?: number;
-  productivityRating?: number;
-  wins?: string;
-  challenges?: string;
-  lessonLearned?: string;
-  focusForTomorrow?: string;
-  createdAt: string;
-}
-
-export interface NotificationItem {
-  id: string;
-  userId: string;
-  title: string;
-  message: string;
-  type: 'INFO' | 'TASK_REMINDER' | 'GOAL_MILESTONE' | 'HABIT_STREAK' | 'FINANCE_ALERT' | 'EXAM_REMINDER';
-  isRead: boolean;
-  linkUrl?: string;
-  createdAt: string;
+  wentWell?: string;
+  didntGoWell?: string;
+  toImprove?: string;
+  nextPriorities?: string;
+  productivityScore?: number;
 }
 
 export interface ProductivityScoreBreakdown {

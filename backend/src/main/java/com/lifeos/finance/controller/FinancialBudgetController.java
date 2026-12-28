@@ -32,4 +32,12 @@ public class FinancialBudgetController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(budgetService.createBudget(userPrincipal.getId(), request));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable String id) {
+        budgetService.deleteBudget(userPrincipal.getId(), id);
+        return ResponseEntity.noContent().build();
+    }
 }

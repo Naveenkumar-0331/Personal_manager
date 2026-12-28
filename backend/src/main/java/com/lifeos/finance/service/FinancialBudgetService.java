@@ -67,13 +67,37 @@ public class FinancialBudgetService {
         return mapToDto(userId, saved);
     }
 
+    @Transactional
+    public void deleteBudget(String userId, String budgetId) {
+        FinancialBudget budget = budgetRepository.findById(budgetId)
+                .filter(b -> b.getUser().getId().equals(userId))
+                .orElseThrow(() -> new ResourceNotFoundException("Budget", budgetId));
+        budgetRepository.delete(budget);
+    }
+
     public FinancialBudgetDto mapToDto(String userId, FinancialBudget budget) {
-        LocalDateTime startDt = budget.getStartDate().atStartOfDay();
-        LocalDateTime endDt = budget.getEndDate().atTime(23, 59, 59);
+        LocalDate from = budget.getStartDate();
+        LocalDate to = budget.getEndDate();
+        String period = String.valueOf(budget.getPeriodType());
+        if ("MONTHLY".equals(period)) {
+            from = LocalDate.now().withDayOfMonth(1);
+            to = from.plusMonths(1).minusDays(1);
+        } else if ("QUARTERLY".equals(period)) {
+            LocalDate now = LocalDate.now();
+            from = LocalDate.of(now.getYear(), ((now.getMonthValue() - 1) / 3) * 3 + 1, 1);
+            to = from.plusMonths(3).minusDays(1);
+        } else if ("YEARLY".equals(period)) {
+            from = LocalDate.now().withDayOfYear(1);
+            to = from.plusYears(1).minusDays(1);
+        }
+        LocalDateTime startDt = from.atStartOfDay();
+        LocalDateTime endDt = to.atTime(23, 59, 59);
 
-        BigDecimal actualSpending = transactionRepository.getTotalByTransactionTypeAndDateRange(
-                userId, FinancialTransactionType.EXPENSE, startDt, endDt);
-
+        BigDecimal actualSpending = budget.getCategory() == null
+                ? transactionRepository.getTotalByTransactionTypeAndDateRange(
+                        userId, FinancialTransactionType.EXPENSE, startDt, endDt)
+                : transactionRepository.getCategorySpending(
+                        userId, budget.getCategory().getId(), startDt, endDt);
         if (actualSpending == null) {
             actualSpending = BigDecimal.ZERO;
         }
@@ -96,8 +120,8 @@ public class FinancialBudgetService {
                 .remainingBudget(remaining)
                 .percentageConsumed(pct)
                 .periodType(budget.getPeriodType())
-                .startDate(budget.getStartDate())
-                .endDate(budget.getEndDate())
+                .startDate(from)
+                .endDate(to)
                 .build();
     }
 }

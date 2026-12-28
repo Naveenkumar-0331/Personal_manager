@@ -68,6 +68,14 @@ public class InvestmentService {
         return mapToDto(saved);
     }
 
+    @Transactional
+    public void deleteHolding(String userId, String holdingId) {
+        InvestmentHolding holding = holdingRepository.findById(holdingId)
+                .filter(h -> h.getUser().getId().equals(userId))
+                .orElseThrow(() -> new ResourceNotFoundException("Holding", holdingId));
+        holdingRepository.delete(holding);
+    }
+
     public InvestmentHoldingDto mapToDto(InvestmentHolding holding) {
         BigDecimal marketValue = holding.getQuantity().multiply(holding.getCurrentPrice());
         BigDecimal gainLoss = marketValue.subtract(holding.getTotalInvested());

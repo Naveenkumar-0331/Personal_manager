@@ -87,7 +87,7 @@ export const BucketListPage: React.FC = () => {
       </div>
 
       {/* Total Cost vs Wallet Balance Comparison Card */}
-      <div className="bg-gradient-to-r from-teal-900 via-stone-900 to-slate-900 text-white p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg border border-teal-500/20">
+      <div className="hero toy bg-teal-600 text-white p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="text-xs font-bold text-teal-300 uppercase tracking-wider">Estimated Pending Wishlist Total</p>
           <p className="text-2xl md:text-3xl font-extrabold">

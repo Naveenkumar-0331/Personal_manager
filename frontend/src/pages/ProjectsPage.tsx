@@ -43,6 +43,16 @@ export const ProjectsPage: React.FC = () => {
     }
   };
 
+  const handleDeleteProject = async (id: string) => {
+    if (!window.confirm('Delete this project? Its tasks are kept.')) return;
+    try {
+      await v3Api.deleteProject(id);
+      fetchProjects();
+    } catch (err) {
+      showToast('Failed to delete project', 'error');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -54,7 +64,7 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-purple-950 via-stone-900 to-slate-900 p-6 md:p-8 rounded-3xl text-white shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 hero toy bg-teal-600 p-6 md:p-8 rounded-3xl text-white">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-semibold">
             <FolderKanban className="w-3.5 h-3.5" />
@@ -80,7 +90,7 @@ export const ProjectsPage: React.FC = () => {
         {projects.map((project) => (
           <div
             key={project.id}
-            className="p-6 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+            className="toy p-6 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
           >
             <div>
               <div className="flex items-start justify-between gap-2 mb-2">
@@ -106,6 +116,9 @@ export const ProjectsPage: React.FC = () => {
                 ></div>
               </div>
             </div>
+              <button type="button" onClick={() => handleDeleteProject(project.id)} className="mt-3 text-xs font-bold text-rose-600">
+                Delete project
+              </button>
           </div>
         ))}
       </div>
@@ -113,7 +126,7 @@ export const ProjectsPage: React.FC = () => {
       {/* New Project Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-stone-800 space-y-4">
+          <div className="toy w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-stone-800 space-y-4">
             <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">Create New Project</h3>
             <form onSubmit={handleCreateProject} className="space-y-4">
               <div>

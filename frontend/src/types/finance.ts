@@ -133,3 +133,9 @@ export interface FinanceDashboardSummaryDto {
   activeBudgets: FinancialBudgetDto[];
   topHoldings: InvestmentHoldingDto[];
 }
+
+export interface FinancialCategory {
+  id: string;
+  name: string;
+  type: FinancialTransactionType;
+}

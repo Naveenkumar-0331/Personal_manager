@@ -1,3 +1,4 @@
+import { todayISO, nowLocalISO } from '../lib/date';
 import React, { useState } from 'react';
 import { v3Api } from '../services/v3Api';
 import { apiRequest } from '../services/api';
@@ -30,7 +31,6 @@ export const GlobalQuickAddModal: React.FC<Props> = ({ isOpen, onClose, onSucces
   const [sleepHours, setSleepHours] = useState(7.5);
 
   // Review specific
-  const [moodRating, setMoodRating] = useState(4);
   const [productivityRating, setProductivityRating] = useState(4);
   const [wins, setWins] = useState('');
 
@@ -59,15 +59,15 @@ export const GlobalQuickAddModal: React.FC<Props> = ({ isOpen, onClose, onSucces
             description,
             horizon: 'MONTHLY',
             goalType: 'TASK_BASED',
-            startDate: new Date().toISOString().split('T')[0],
+            startDate: todayISO(),
           }),
         });
         showToast('Goal created successfully', 'success');
       } else if (activeType === 'HEALTH') {
         await v3Api.logHealth({
-          logDate: new Date().toISOString().split('T')[0],
+          logDate: todayISO(),
           logType: healthType,
-          activityName: healthType === 'EXERCISE' ? (title || 'Workout') : undefined,
+          workoutType: healthType === 'EXERCISE' ? (title || 'Workout') : undefined,
           durationMinutes: healthType === 'EXERCISE' ? durationMins : undefined,
           waterMl: healthType === 'WATER' ? waterMl : undefined,
           sleepHours: healthType === 'SLEEP' ? sleepHours : undefined,
@@ -76,10 +76,9 @@ export const GlobalQuickAddModal: React.FC<Props> = ({ isOpen, onClose, onSucces
         showToast('Health logged successfully', 'success');
       } else if (activeType === 'STUDY') {
         await v3Api.logStudySession({
-          title: title || 'Study Session',
+          startTime: nowLocalISO(),
           durationMinutes: durationMins,
-          sessionDate: new Date().toISOString(),
-          notes: description,
+          notes: [title, description].filter(Boolean).join(' - '),
         });
         showToast('Study session logged successfully', 'success');
       } else if (activeType === 'PROJECT') {
@@ -94,10 +93,9 @@ export const GlobalQuickAddModal: React.FC<Props> = ({ isOpen, onClose, onSucces
       } else if (activeType === 'REVIEW') {
         await v3Api.createReview({
           reviewType: 'DAILY',
-          reviewDate: new Date().toISOString().split('T')[0],
-          moodRating,
-          productivityRating,
-          wins,
+          reviewDate: todayISO(),
+          productivityScore: productivityRating,
+          wentWell: wins || undefined,
         });
         showToast('Daily review submitted successfully', 'success');
       }
@@ -126,7 +124,7 @@ export const GlobalQuickAddModal: React.FC<Props> = ({ isOpen, onClose, onSucces
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-lg bg-white dark:bg-stone-900 rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+      <div className="toy w-full max-w-lg bg-white dark:bg-stone-900 rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
         {/* Header Tabs */}
         <div className="p-4 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/50">
           <h3 className="font-bold text-stone-900 dark:text-stone-100 text-base">Quick Add to LifeOS</h3>
@@ -252,16 +250,16 @@ export const GlobalQuickAddModal: React.FC<Props> = ({ isOpen, onClose, onSucces
           {activeType === 'REVIEW' && (
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">Mood Rating (1-5)</label>
+                <label className="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">Productivity (1-5)</label>
                 <input
                   type="range"
                   min="1"
                   max="5"
-                  value={moodRating}
-                  onChange={(e) => setMoodRating(Number(e.target.value))}
+                  value={productivityRating}
+                  onChange={(e) => setProductivityRating(Number(e.target.value))}
                   className="w-full accent-teal-600"
                 />
-                <span className="text-xs font-bold text-teal-600 dark:text-teal-400">{moodRating} / 5</span>
+                <span className="text-xs font-bold text-teal-600 dark:text-teal-400">{productivityRating} / 5</span>
               </div>
               <div>
                 <label className="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">Today's Key Win</label>

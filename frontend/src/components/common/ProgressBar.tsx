@@ -9,14 +9,14 @@ interface ProgressBarProps {
 
 export const ProgressBar: React.FC<ProgressBarProps> = ({
   progress,
-  height = 'h-2.5',
+  height = 'h-3.5',
   className = '',
   color = 'bg-teal-600 dark:bg-teal-500',
 }) => {
   const normalized = Math.min(100, Math.max(0, progress));
 
   return (
-    <div className={`w-full bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden ${height} ${className}`}>
+    <div className={`w-full bg-white dark:bg-stone-800 border-2 border-ink dark:border-teal-300 rounded-full overflow-hidden box-content ${height} ${className}`}>
       <div
         className={`${height} ${color} rounded-full transition-all duration-500 ease-out`}
         style={{ width: `${normalized}%` }}

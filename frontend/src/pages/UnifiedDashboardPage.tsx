@@ -1,8 +1,8 @@
+import { todayISO } from '../lib/date';
 import React, { useEffect, useState } from 'react';
 import { v3Api } from '../services/v3Api';
 import { LifeOsV3Dashboard } from '../types/v3';
 import {
-  Zap,
   CheckCircle2,
   Clock,
   Repeat,
@@ -44,7 +44,7 @@ export const UnifiedDashboardPage: React.FC = () => {
 
   const handleToggleHabit = async (habitId: string) => {
     try {
-      await v3Api.logHabit(habitId, 'COMPLETED');
+      await v3Api.toggleHabit(habitId, todayISO());
       fetchDashboard();
     } catch (err) {
       console.error('Failed to log habit', err);
@@ -64,105 +64,49 @@ export const UnifiedDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-teal-900 via-stone-900 to-slate-900 p-6 md:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 transform translate-x-8 -translate-y-8 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="space-y-2 z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-semibold">
-            <Zap className="w-3.5 h-3.5" />
-            <span>Command Center Command Active</span>
+      {/* Score banner */}
+      <div className="hero toy bg-teal-600 text-white rounded-3xl p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
+        <div className="relative w-44 h-44 shrink-0 self-center">
+          <svg viewBox="0 0 180 180" className="w-full h-full -rotate-90" role="img" aria-label={`Productivity score ${score} out of 100`}>
+            <circle cx="90" cy="90" r="74" fill="none" stroke="#3b1a99" strokeWidth="22" />
+            <circle cx="90" cy="90" r="74" fill="none" stroke="#ffc93c" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${(Math.min(score, 100) / 100) * 465} 465`} />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="font-display text-5xl font-extrabold leading-none">{score}</span>
+            <span className="text-sm font-bold">of 100</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-black tracking-tight">
-            Today's Life Overview
-          </h1>
-          <p className="text-stone-300 text-xs md:text-sm max-w-xl leading-relaxed">
-            Real-time status across tasks, habits, learning, health metrics, and personal finance.
-          </p>
         </div>
 
-        <div className="flex items-center gap-4 z-10">
-          <button
-            onClick={() => setQuickAddOpen(true)}
-            className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-teal-500 hover:bg-teal-400 text-stone-950 font-bold text-sm shadow-lg transition-all transform hover:scale-[1.02] active:scale-95"
-          >
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Quick Add</span>
-          </button>
+        <div className="flex-1 space-y-4">
+          <h1 className="text-3xl md:text-5xl font-extrabold">Today's Life Overview</h1>
+          <p className="text-sm max-w-xl">{breakdown?.explanation || 'Tasks (35%) + Habits (35%) + Study (15%) + Health (15%)'}</p>
+          <div className="flex flex-wrap gap-2 text-sm font-extrabold">
+            {[
+              ['Tasks', breakdown?.taskScoreComponent || 0, 35],
+              ['Habits', breakdown?.habitScoreComponent || 0, 35],
+              ['Study', breakdown?.studyScoreComponent || 0, 15],
+              ['Health', breakdown?.healthScoreComponent || 0, 15],
+            ].map(([label, value, max]) => (
+              <span key={label} className={`bright rounded-full px-4 py-2 ${value === max ? 'bg-mint' : 'bg-white'}`}>
+                {label} {value}/{max}
+              </span>
+            ))}
+          </div>
         </div>
+
+        <button
+          onClick={() => setQuickAddOpen(true)}
+          className="flex items-center justify-center gap-2 px-5 py-3 rounded-full font-extrabold text-sm self-start"
+        >
+          <Plus className="w-4 h-4 stroke-[3]" />
+          <span>Quick Add</span>
+        </button>
       </div>
 
-      {/* Main Grid: Transparent Score + Today KPI Highlights */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Transparent Productivity Score Card */}
-        <div className="lg:col-span-1 bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xs font-bold text-stone-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-amber-500" />
-                Productivity Score
-              </h3>
-              <span className="text-xs font-semibold text-stone-500 bg-stone-100 dark:bg-stone-800 px-2.5 py-1 rounded-full">
-                Transparent Formula
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-2 my-2">
-              <span className="text-5xl font-extrabold text-stone-900 dark:text-stone-100 tracking-tight">{score}</span>
-              <span className="text-stone-400 font-bold text-lg">/ 100</span>
-            </div>
-
-            <p className="text-xs text-stone-500 dark:text-stone-400 mb-6">
-              {breakdown?.explanation || 'Tasks (35%) + Habits (35%) + Study (15%) + Health (15%)'}
-            </p>
-
-            {/* Score Component Bars */}
-            <div className="space-y-3">
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1 text-stone-600 dark:text-stone-300">
-                  <span>Tasks Component</span>
-                  <span>{breakdown?.taskScoreComponent || 0} / 35</span>
-                </div>
-                <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 overflow-hidden">
-                  <div className="bg-teal-500 h-2 rounded-full transition-all duration-500" style={{ width: `${((breakdown?.taskScoreComponent || 0) / 35) * 100}%` }}></div>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1 text-stone-600 dark:text-stone-300">
-                  <span>Habits Component</span>
-                  <span>{breakdown?.habitScoreComponent || 0} / 35</span>
-                </div>
-                <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 overflow-hidden">
-                  <div className="bg-indigo-500 h-2 rounded-full transition-all duration-500" style={{ width: `${((breakdown?.habitScoreComponent || 0) / 35) * 100}%` }}></div>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1 text-stone-600 dark:text-stone-300">
-                  <span>Study Target (2h)</span>
-                  <span>{breakdown?.studyScoreComponent || 0} / 15</span>
-                </div>
-                <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 overflow-hidden">
-                  <div className="bg-blue-500 h-2 rounded-full transition-all duration-500" style={{ width: `${((breakdown?.studyScoreComponent || 0) / 15) * 100}%` }}></div>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1 text-stone-600 dark:text-stone-300">
-                  <span>Health Target (30m)</span>
-                  <span>{breakdown?.healthScoreComponent || 0} / 15</span>
-                </div>
-                <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 overflow-hidden">
-                  <div className="bg-emerald-500 h-2 rounded-full transition-all duration-500" style={{ width: `${((breakdown?.healthScoreComponent || 0) / 15) * 100}%` }}></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
+      <div>
         {/* Quick Module Summary Tiles */}
-        <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-4">
-          <div onClick={() => navigate('/tasks')} className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 hover:border-teal-500/50 cursor-pointer transition-all shadow-xs group">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-5">
+          <div onClick={() => navigate('/tasks')} className="toy p-5 bg-white dark:bg-stone-900 rounded-3xl cursor-pointer transition-transform hover:-translate-y-1 group">
             <div className="p-3 w-fit rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 mb-3 group-hover:scale-110 transition-transform">
               <CheckCircle2 className="w-5 h-5" />
             </div>
@@ -177,7 +121,7 @@ export const UnifiedDashboardPage: React.FC = () => {
             )}
           </div>
 
-          <div onClick={() => navigate('/habits')} className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 hover:border-indigo-500/50 cursor-pointer transition-all shadow-xs group">
+          <div onClick={() => navigate('/habits')} className="toy p-5 bg-lilac bright rounded-3xl cursor-pointer transition-transform hover:-translate-y-1 group">
             <div className="p-3 w-fit rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 mb-3 group-hover:scale-110 transition-transform">
               <Repeat className="w-5 h-5" />
             </div>
@@ -188,7 +132,7 @@ export const UnifiedDashboardPage: React.FC = () => {
             <p className="text-[11px] font-medium text-stone-400 mt-1">Daily streak active</p>
           </div>
 
-          <div onClick={() => navigate('/education')} className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 hover:border-blue-500/50 cursor-pointer transition-all shadow-xs group">
+          <div onClick={() => navigate('/education')} className="toy p-5 bg-sky2 bright rounded-3xl cursor-pointer transition-transform hover:-translate-y-1 group">
             <div className="p-3 w-fit rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 mb-3 group-hover:scale-110 transition-transform">
               <BookOpen className="w-5 h-5" />
             </div>
@@ -199,7 +143,7 @@ export const UnifiedDashboardPage: React.FC = () => {
             <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400 mt-1">Learning active</p>
           </div>
 
-          <div onClick={() => navigate('/health')} className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 hover:border-emerald-500/50 cursor-pointer transition-all shadow-xs group">
+          <div onClick={() => navigate('/health')} className="toy p-5 bg-mint bright rounded-3xl cursor-pointer transition-transform hover:-translate-y-1 group">
             <div className="p-3 w-fit rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mb-3 group-hover:scale-110 transition-transform">
               <HeartPulse className="w-5 h-5" />
             </div>
@@ -210,7 +154,7 @@ export const UnifiedDashboardPage: React.FC = () => {
             <p className="text-[11px] font-medium text-emerald-600 mt-1">{data?.sleepHoursToday || 0}h sleep</p>
           </div>
 
-          <div onClick={() => navigate('/finance')} className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 hover:border-amber-500/50 cursor-pointer transition-all shadow-xs group">
+          <div onClick={() => navigate('/finance')} className="toy p-5 bg-sunny bright rounded-3xl cursor-pointer transition-transform hover:-translate-y-1 group">
             <div className="p-3 w-fit rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 mb-3 group-hover:scale-110 transition-transform">
               <Wallet className="w-5 h-5" />
             </div>
@@ -221,7 +165,7 @@ export const UnifiedDashboardPage: React.FC = () => {
             <p className="text-[11px] font-medium text-stone-400 mt-1">₹{(data?.monthlyExpenses || 0).toLocaleString()} spent this mo</p>
           </div>
 
-          <div onClick={() => navigate('/projects')} className="p-5 bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 hover:border-purple-500/50 cursor-pointer transition-all shadow-xs group">
+          <div onClick={() => navigate('/projects')} className="toy p-5 bg-coral bright rounded-3xl cursor-pointer transition-transform hover:-translate-y-1 group">
             <div className="p-3 w-fit rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 mb-3 group-hover:scale-110 transition-transform">
               <FolderKanban className="w-5 h-5" />
             </div>
@@ -237,7 +181,7 @@ export const UnifiedDashboardPage: React.FC = () => {
       {/* Two Column Layout: Today Habits Checklist & Today Tasks */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Today Habits Checklist */}
-        <div className="bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-4">
+        <div className="toy bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Repeat className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -258,7 +202,7 @@ export const UnifiedDashboardPage: React.FC = () => {
                   key={habit.id}
                   onClick={() => handleToggleHabit(habit.id)}
                   className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                    habit.isCompletedToday
+                    habit.completedToday
                       ? 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200/60 dark:border-indigo-800/60 text-stone-500 line-through'
                       : 'bg-stone-50/50 dark:bg-stone-950/40 border-stone-200/60 dark:border-stone-800 hover:border-indigo-500/40 text-stone-900 dark:text-stone-100'
                   }`}
@@ -266,12 +210,12 @@ export const UnifiedDashboardPage: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all ${
-                        habit.isCompletedToday
+                        habit.completedToday
                           ? 'bg-indigo-600 border-indigo-600 text-white'
                           : 'border-stone-300 dark:border-stone-700'
                       }`}
                     >
-                      {habit.isCompletedToday && <CheckCircle2 className="w-4 h-4" />}
+                      {habit.completedToday && <CheckCircle2 className="w-4 h-4" />}
                     </div>
                     <span className="font-semibold text-sm">{habit.name}</span>
                   </div>
@@ -290,7 +234,7 @@ export const UnifiedDashboardPage: React.FC = () => {
         </div>
 
         {/* Priority Today Tasks */}
-        <div className="bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-4">
+        <div className="toy bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-teal-600 dark:text-teal-400" />

@@ -1,3 +1,4 @@
+import { todayISO } from '../lib/date';
 import React, { useEffect, useState } from 'react';
 import { v3Api } from '../services/v3Api';
 import { Habit } from '../types/v3';
@@ -46,17 +47,17 @@ export const HabitsPage: React.FC = () => {
 
   const handleLogHabit = async (id: string) => {
     try {
-      await v3Api.logHabit(id, 'COMPLETED');
-      showToast('Habit logged!', 'success');
+      await v3Api.toggleHabit(id, todayISO());
+      showToast('Habit updated', 'success');
       fetchHabits();
     } catch (err) {
       showToast('Failed to log habit', 'error');
     }
   };
 
-  const handleTogglePause = async (id: string) => {
+  const handleTogglePause = async (id: string, paused: boolean) => {
     try {
-      await v3Api.togglePauseHabit(id);
+      await v3Api.setHabitStatus(id, paused ? 'ACTIVE' : 'PAUSED');
       showToast('Habit status updated', 'info');
       fetchHabits();
     } catch (err) {
@@ -86,7 +87,7 @@ export const HabitsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-indigo-900 via-stone-900 to-purple-900 p-6 md:p-8 rounded-3xl text-white shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 hero toy bg-teal-600 p-6 md:p-8 rounded-3xl text-white">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-semibold">
             <Repeat className="w-3.5 h-3.5" />
@@ -112,8 +113,8 @@ export const HabitsPage: React.FC = () => {
         {habits.map((habit) => (
           <div
             key={habit.id}
-            className={`p-5 rounded-3xl border transition-all flex flex-col justify-between ${
-              habit.isPaused
+            className={`toy p-5 rounded-3xl transition-all flex flex-col justify-between ${
+              habit.status === 'PAUSED'
                 ? 'bg-stone-100/50 dark:bg-stone-900/40 border-stone-200 dark:border-stone-800 opacity-60'
                 : 'bg-white dark:bg-stone-900 border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-md'
             }`}
@@ -143,26 +144,26 @@ export const HabitsPage: React.FC = () => {
             <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
               <button
                 onClick={() => handleLogHabit(habit.id)}
-                disabled={habit.isCompletedToday || habit.isPaused}
+                disabled={habit.status === 'PAUSED'}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  habit.isCompletedToday
+                  habit.completedToday
                     ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                    : habit.isPaused
+                    : habit.status === 'PAUSED'
                     ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
                     : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
-                <span>{habit.isCompletedToday ? 'Done Today' : 'Log Completion'}</span>
+                <span>{habit.completedToday ? 'Done today (undo)' : 'Log Completion'}</span>
               </button>
 
               <div className="flex items-center gap-1">
                 <button
-                  onClick={() => handleTogglePause(habit.id)}
+                  onClick={() => handleTogglePause(habit.id, habit.status === 'PAUSED')}
                   className="p-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 rounded-xl"
-                  title={habit.isPaused ? 'Resume habit' : 'Pause habit'}
+                  title={habit.status === 'PAUSED' ? 'Resume habit' : 'Pause habit'}
                 >
-                  {habit.isPaused ? <Play className="w-4 h-4 text-emerald-500" /> : <Pause className="w-4 h-4" />}
+                  {habit.status === 'PAUSED' ? <Play className="w-4 h-4 text-emerald-500" /> : <Pause className="w-4 h-4" />}
                 </button>
                 <button
                   onClick={() => handleDeleteHabit(habit.id)}
@@ -180,7 +181,7 @@ export const HabitsPage: React.FC = () => {
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-stone-800 space-y-4">
+          <div className="toy w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-stone-800 space-y-4">
             <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">Create New Habit</h3>
             <form onSubmit={handleCreateHabit} className="space-y-4">
               <div>
