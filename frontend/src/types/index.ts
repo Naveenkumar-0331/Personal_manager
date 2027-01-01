@@ -63,6 +63,7 @@ export interface Task {
   recurringRule: RecurringRule;
   recurringFrom: RecurringFrom;
   linkedGoalId?: string;
+  projectId?: string;
   parentTaskId?: string;
   rewardIssued: boolean;
   monetaryRewardAmount?: number;

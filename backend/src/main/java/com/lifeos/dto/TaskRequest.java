@@ -25,6 +25,7 @@ public class TaskRequest {
     private RecurringRule recurringRule = RecurringRule.NONE;
     private RecurringFrom recurringFrom = RecurringFrom.SCHEDULED_DATE;
     private String linkedGoalId;
+    private String projectId;
     private BigDecimal monetaryRewardAmount;
     private String monetaryRewardCurrency = "INR";
     private String monetaryRewardNote;
@@ -99,4 +100,7 @@ public class TaskRequest {
 
     public List<SubtaskDto> getSubtasks() { return subtasks; }
     public void setSubtasks(List<SubtaskDto> subtasks) { this.subtasks = subtasks; }
+
+    public String getProjectId() { return projectId; }
+    public void setProjectId(String projectId) { this.projectId = projectId; }
 }

@@ -50,6 +50,9 @@ public class UserService {
     @org.springframework.beans.factory.annotation.Autowired
     private com.lifeos.finance.service.InvestmentService investmentService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.lifeos.repository.CalendarEventRepository calendarEventRepository;
+
     public UserService(UserRepository userRepository,
                        UserPreferenceRepository preferenceRepository,
                        TaskRepository taskRepository,
@@ -166,6 +169,7 @@ public class UserService {
         export.put("goals", goalService.getGoals(userId, null));
         export.put("rewardSummary", rewardService.getWalletSummary(userId));
         export.put("bucketList", bucketListService.getItems(userId, null));
+        export.put("reminders", calendarEventRepository.findByUserIdOrderByDateAsc(userId));
         export.put("habits", habitService.getUserHabits(userId));
         export.put("healthLogs", healthService.getHealthLogsByDate(userId, null));
         export.put("studySessions", educationService.getUserStudySessions(userId));
