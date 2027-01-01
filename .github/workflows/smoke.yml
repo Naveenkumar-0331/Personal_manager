@@ -1,0 +1,43 @@
+name: Server smoke test
+on:
+  push:
+    branches: ['test/**']
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: lifeos
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: cd frontend && npm install && npm run build && mkdir -p ../backend/src/main/resources/static && cp -r dist/. ../backend/src/main/resources/static/
+      - run: cd backend && mvn -B -q package -DskipTests
+      - name: Run the server and the checks
+        env:
+          SPRING_PROFILES_ACTIVE: postgres
+          DB_HOST: localhost
+          DB_NAME: lifeos
+          DB_USER: ci
+          DB_PASSWORD: ci-only
+          JWT_SECRET: throwaway-value-for-this-test-run-only-0123456789
+          TZ: Asia/Kolkata
+        run: |
+          java -jar backend/target/lifeos-backend-1.0.0.jar > server.log 2>&1 &
+          python3 scripts/smoke_test.py; result=$?
+          grep -E "ERROR|Exception|Caused by" server.log | cut -c1-400 | head -80
+          exit $result
