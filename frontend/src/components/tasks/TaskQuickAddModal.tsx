@@ -1,4 +1,5 @@
 import { todayISO } from '../../lib/date';
+import { format } from 'date-fns';
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
 import { Category, Priority, RecurringRule, Goal } from '../../types';
@@ -59,7 +60,7 @@ export const TaskQuickAddModal: React.FC<TaskQuickAddModalProps> = ({
     const d = new Date();
     if (type === 'tomorrow') d.setDate(d.getDate() + 1);
     else if (type === 'nextWeek') d.setDate(d.getDate() + 7);
-    setDueDate(d.toISOString().split('T')[0]);
+    setDueDate(format(d, 'yyyy-MM-dd'));
   };
 
   const handleAddSubtask = () => {

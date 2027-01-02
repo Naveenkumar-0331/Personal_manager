@@ -19,6 +19,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { eventsApi, eventTypes, upcoming, CalendarEvent } from '../lib/reminders';
 import { GlobalQuickAddModal } from '../components/GlobalQuickAddModal';
 
 export const UnifiedDashboardPage: React.FC = () => {
@@ -26,9 +27,11 @@ export const UnifiedDashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const navigate = useNavigate();
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
 
   useEffect(() => {
     fetchDashboard();
+    eventsApi.list().then((list) => setEvents(list || [])).catch(() => {});
   }, []);
 
   const fetchDashboard = async () => {
@@ -104,7 +107,19 @@ export const UnifiedDashboardPage: React.FC = () => {
       </div>
 
       <div>
-        {/* Quick Module Summary Tiles */}
+        {upcoming(events, 14).length > 0 && (
+        <button type="button" onClick={() => navigate('/more/calendar')} className="toy w-full text-left bg-white dark:bg-stone-900 rounded-3xl p-5 space-y-2 mb-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-stone-500">Coming up in 14 days</p>
+          {upcoming(events, 14).slice(0, 5).map((e) => (
+            <div key={`${e.id}-${e.on}`} className="flex justify-between gap-3 text-sm">
+              <span className="font-bold">{e.title}</span>
+              <span className="text-stone-500 shrink-0">{e.on === todayISO() ? 'Today' : e.on} · {eventTypes[e.type]}</span>
+            </div>
+          ))}
+        </button>
+      )}
+
+      {/* Quick Module Summary Tiles */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-5">
           <div onClick={() => navigate('/tasks')} className="toy p-5 bg-white dark:bg-stone-900 rounded-3xl cursor-pointer transition-transform hover:-translate-y-1 group">
             <div className="p-3 w-fit rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 mb-3 group-hover:scale-110 transition-transform">

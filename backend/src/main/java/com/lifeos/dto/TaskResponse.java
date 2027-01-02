@@ -23,6 +23,7 @@ public class TaskResponse {
     private RecurringRule recurringRule;
     private RecurringFrom recurringFrom;
     private String linkedGoalId;
+    private String projectId;
     private String parentTaskId;
     private Boolean rewardIssued;
     private BigDecimal monetaryRewardAmount;
@@ -124,4 +125,7 @@ public class TaskResponse {
 
     public LocalDateTime getCompletedAt() { return completedAt; }
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
+
+    public String getProjectId() { return projectId; }
+    public void setProjectId(String projectId) { this.projectId = projectId; }
 }

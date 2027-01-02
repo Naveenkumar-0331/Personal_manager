@@ -88,10 +88,10 @@ public class UnifiedDashboardService {
         List<EducationSubjectDto> topSubjects = educationService.getUserSubjects(userId);
 
         // Empirical Transparent Productivity Score Calculation
-        double taskScorePct = totalTasksToday > 0 ? (completedTasksToday / (double) totalTasksToday) : 1.0;
+        double taskScorePct = totalTasksToday > 0 ? (completedTasksToday / (double) totalTasksToday) : 0.0;
         int taskComp = (int) Math.round(taskScorePct * 35);
 
-        double habitScorePct = totalHabits > 0 ? (completedHabitsToday / (double) totalHabits) : 1.0;
+        double habitScorePct = totalHabits > 0 ? (completedHabitsToday / (double) totalHabits) : 0.0;
         int habitComp = (int) Math.round(habitScorePct * 35);
 
         double studyPct = Math.min(studyMinutesToday / 120.0, 1.0); // Target 2 hrs
@@ -107,7 +107,7 @@ public class UnifiedDashboardService {
                 .habitScoreComponent(habitComp)
                 .studyScoreComponent(studyComp)
                 .healthScoreComponent(healthComp)
-                .explanation("Score calculated as: Tasks (35%) + Habits (35%) + Study Target (15%) + Health/Exercise (15%)")
+                .explanation("Score calculated as: Tasks (35%) + Habits (35%) + Study Target (15%) + Health/Exercise (15%). Add tasks and habits to earn points.")
                 .build();
 
         return LifeOsV3DashboardDto.builder()

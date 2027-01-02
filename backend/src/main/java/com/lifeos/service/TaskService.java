@@ -52,6 +52,7 @@ public class TaskService {
         task.setRecurringRule(request.getRecurringRule() != null ? request.getRecurringRule() : RecurringRule.NONE);
         task.setRecurringFrom(request.getRecurringFrom() != null ? request.getRecurringFrom() : RecurringFrom.SCHEDULED_DATE);
         task.setLinkedGoalId(request.getLinkedGoalId());
+        task.setProjectId(request.getProjectId());
         task.setRewardIssued(false);
 
         // Monetary reward
@@ -160,6 +161,7 @@ public class TaskService {
         if (request.getRecurringRule() != null) task.setRecurringRule(request.getRecurringRule());
         if (request.getRecurringFrom() != null) task.setRecurringFrom(request.getRecurringFrom());
         task.setLinkedGoalId(request.getLinkedGoalId());
+        if (request.getProjectId() != null) task.setProjectId(request.getProjectId());
 
         task.setMonetaryRewardAmount(request.getMonetaryRewardAmount());
         if (request.getMonetaryRewardCurrency() != null) task.setMonetaryRewardCurrency(request.getMonetaryRewardCurrency());
@@ -254,6 +256,7 @@ public class TaskService {
         copy.setRecurringRule(original.getRecurringRule());
         copy.setRecurringFrom(original.getRecurringFrom());
         copy.setLinkedGoalId(original.getLinkedGoalId());
+        copy.setProjectId(original.getProjectId());
         copy.setRewardIssued(false);
 
         copy.setMonetaryRewardAmount(original.getMonetaryRewardAmount());
@@ -328,6 +331,7 @@ public class TaskService {
         nextTask.setRecurringRule(completedTask.getRecurringRule());
         nextTask.setRecurringFrom(completedTask.getRecurringFrom());
         nextTask.setLinkedGoalId(completedTask.getLinkedGoalId());
+        nextTask.setProjectId(completedTask.getProjectId());
         nextTask.setParentTaskId(completedTask.getId());
         nextTask.setRewardIssued(false);
 
@@ -370,6 +374,7 @@ public class TaskService {
         res.setRecurringRule(task.getRecurringRule());
         res.setRecurringFrom(task.getRecurringFrom());
         res.setLinkedGoalId(task.getLinkedGoalId());
+        res.setProjectId(task.getProjectId());
         res.setParentTaskId(task.getParentTaskId());
         res.setRewardIssued(task.getRewardIssued());
 

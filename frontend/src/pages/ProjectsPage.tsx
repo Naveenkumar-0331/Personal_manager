@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { v3Api } from '../services/v3Api';
 import { Project } from '../types/v3';
+import { Task } from '../types';
+import { apiRequest } from '../services/api';
 import { FolderKanban, Plus, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
@@ -14,13 +16,18 @@ export const ProjectsPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'>('MEDIUM');
 
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [newTask, setNewTask] = useState<Record<string, string>>({});
+  const [deadline, setDeadline] = useState('');
+
   useEffect(() => {
     fetchProjects();
   }, []);
 
   const fetchProjects = async () => {
     try {
-      const data = await v3Api.getProjects();
+      const [data, allTasks] = await Promise.all([v3Api.getProjects(), apiRequest<Task[]>('/tasks')]);
+      setTasks(allTasks || []);
       setProjects(data || []);
     } catch (err) {
       console.error('Failed to load projects', err);
@@ -32,7 +39,8 @@ export const ProjectsPage: React.FC = () => {
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await v3Api.createProject({ name, description, priority, status: 'ACTIVE' });
+      await v3Api.createProject({ name, description, priority, status: 'ACTIVE', deadline: deadline || undefined });
+      setDeadline('');
       showToast('Project created', 'success');
       setName('');
       setDescription('');
@@ -50,6 +58,28 @@ export const ProjectsPage: React.FC = () => {
       fetchProjects();
     } catch (err) {
       showToast('Failed to delete project', 'error');
+    }
+  };
+
+  const addTask = async (e: React.FormEvent, projectId: string) => {
+    e.preventDefault();
+    const title = newTask[projectId]?.trim();
+    if (!title) return;
+    try {
+      await apiRequest('/tasks', { method: 'POST', body: JSON.stringify({ title, projectId }) });
+      setNewTask({ ...newTask, [projectId]: '' });
+      fetchProjects();
+    } catch (err) {
+      showToast('Failed to add task', 'error');
+    }
+  };
+
+  const toggleTask = async (id: string) => {
+    try {
+      await apiRequest(`/tasks/${id}/complete`, { method: 'PATCH' });
+      fetchProjects();
+    } catch (err) {
+      showToast('Failed to update task', 'error');
     }
   };
 
@@ -116,6 +146,24 @@ export const ProjectsPage: React.FC = () => {
                 ></div>
               </div>
             </div>
+            <div className="space-y-2">
+              {project.deadline && <p className="text-xs font-bold text-stone-500">Due {project.deadline}</p>}
+              {tasks.filter((t) => t.projectId === project.id).map((t) => (
+                <label key={t.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" checked={t.status === 'COMPLETED'} onChange={() => toggleTask(t.id)} />
+                  <span className={t.status === 'COMPLETED' ? 'line-through text-stone-400' : ''}>{t.title}</span>
+                </label>
+              ))}
+              <form onSubmit={(e) => addTask(e, project.id)} className="flex gap-2">
+                <input
+                  value={newTask[project.id] || ''}
+                  onChange={(e) => setNewTask({ ...newTask, [project.id]: e.target.value })}
+                  placeholder="Add a step, e.g. Finish module 1"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs"
+                />
+                <button type="submit" className="px-3 rounded-xl bg-purple-600 text-white text-xs font-bold">Add</button>
+              </form>
+            </div>
               <button type="button" onClick={() => handleDeleteProject(project.id)} className="mt-3 text-xs font-bold text-rose-600">
                 Delete project
               </button>
@@ -148,6 +196,16 @@ export const ProjectsPage: React.FC = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">Deadline (optional)</label>
+                <input
+                  type="date"
+                  value={deadline}
+                  onChange={(e) => setDeadline(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm"
                 />
               </div>
 

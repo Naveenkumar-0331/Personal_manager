@@ -66,6 +66,7 @@ export interface EducationExam {
 }
 
 export interface Project {
+  deadline?: string;
   id: string;
   userId: string;
   name: string;
